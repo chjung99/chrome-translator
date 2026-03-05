@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Paragraph Translator",
+  "version": "1.0",
+  "description": "Alt+Click on any paragraph to translate it instantly using Gemini API.",
+  "permissions": [
+    "storage"
+  ],
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["styles.css"],
+      "js": ["content.js"]
+    }
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ]
+}

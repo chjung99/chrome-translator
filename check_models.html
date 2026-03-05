@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini API Model Tester</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+        input { width: 100%; padding: 10px; margin-bottom: 15px; box-sizing: border-box; }
+        button { padding: 10px 20px; cursor: pointer; }
+        pre { background: #f0f0f0; padding: 15px; overflow-x: auto; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h2>Check Available Models</h2>
+    <p>Enter your API key below to securely query Google's endpoint and see exactly which models it allows.</p>
+    <input type="password" id="apiKey" placeholder="Enter Gemini API Key">
+    <button id="checkModelsBtn">List Available Models</button>
+    
+    <h3>API Response:</h3>
+    <pre id="output">Waiting for API key...</pre>
+
+    <script>
+        document.getElementById('checkModelsBtn').addEventListener('click', async () => {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const output = document.getElementById('output');
+            
+            if (!apiKey) {
+                output.innerText = "Please enter an API key.";
+                return;
+            }
+
+            output.innerText = "Checking allowed models...\n\n";
+
+            try {
+                // Try v1beta as it will list more models (we want to see everything allowed)
+                const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    output.innerText += "Error fetching models:\n" + JSON.stringify(data, null, 2);
+                    return;
+                }
+                
+                // Filter models that support generateContent
+                const usableModels = data.models.filter(m => m.supportedGenerationMethods.includes("generateContent"));
+                
+                output.innerText += "AVAILABLE FREE TIER MODELS FOR YOU:\n";
+                output.innerText += "--------------------------------------\n";
+                usableModels.forEach(m => {
+                    output.innerText += `Model Name: ${m.name}\n`;
+                    output.innerText += `Display Name: ${m.displayName}\n\n`;
+                });
+                
+                output.innerText += "Full API Response:\n";
+                output.innerText += JSON.stringify(data, null, 2);
+            } catch (error) {
+                output.innerText += "Network or Fetch Error:\n" + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

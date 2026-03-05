@@ -1,0 +1,41 @@
+/* Content script injected styles */
+.gemini-translation-box {
+  background-color: #f1f8ff; /* 연한 파란색 배경 */
+  border-left: 4px solid #0366d6; /* GitHub 스타일 포인트 컬러 */
+  padding: 12px 16px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-size: 1rem;
+  color: #24292e;
+  line-height: 1.6;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  word-break: keep-all; /* 한글 단어 끊김 방지 */
+  min-height: 1.5em;
+}
+
+.gemini-loading {
+  opacity: 0.8;
+  font-style: italic;
+  color: #666;
+  border-left-color: #ccc;
+  background-color: #f6f8fa;
+}
+
+.gemini-error {
+  background-color: #ffeef0;
+  border-left-color: #d73a49;
+  color: #cb2431;
+}
+
+/* 약간의 애니메이션 효과 (부드럽게 나타나기) */
+@keyframes fadeInSlide {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.gemini-translation-box {
+  animation: fadeInSlide 0.3s ease-out forwards;
+}
