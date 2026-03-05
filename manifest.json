@@ -4,8 +4,12 @@
   "version": "1.0",
   "description": "Alt+Click on any paragraph to translate it instantly using Gemini API.",
   "permissions": [
-    "storage"
+    "storage",
+    "activeTab"
   ],
+  "action": {
+    "default_popup": "popup.html"
+  },
   "options_page": "options.html",
   "background": {
     "service_worker": "background.js"

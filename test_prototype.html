@@ -92,13 +92,18 @@
 <body>
     <div class="api-input-section">
         <strong>🔑 테스트용 API 키 입력:</strong><br>
-        <input type="password" id="sim-api-key" placeholder="AIzaSy...">
-        <button id="save-sim-key">임시 저장</button>
-        <span id="sim-status" style="color: green; font-weight: bold; margin-left: 10px;"></span>
+        <div style="margin-top: 5px; margin-bottom: 10px;">
+            <input type="password" id="sim-api-key" placeholder="AIzaSy...">
+            <button id="save-sim-key">임시 저장</button>
+            <span id="sim-status" style="color: green; font-weight: bold; margin-left: 10px;"></span>
+        </div>
+        <div style="border-top: 1px solid #e0ce9a; padding-top: 10px; margin-top: 10px;">
+            <button id="translate-all-sim" style="background:#0366d6; color:white; border:none; padding:8px 16px; border-radius:4px; font-weight:bold; cursor:pointer;">🌍 이 페이지 전체 번역 테스트</button>
+        </div>
     </div>
 
     <div class="instruction">
-        <strong>🧪 체험하기:</strong> 위에서 API 키를 입력한 뒤, 아래 영어 문단들 위로 마우스를 올리고 <code>Option + 클릭</code>을 해보세요! (실제 확장 프로그램과 완전히 동일한 로직입니다.)
+        <strong>🧪 체험하기:</strong> 위에서 API 키를 입력한 뒤, <code>Option + 클릭</code>으로 한 문단만 번역하거나, 위의 파란색 <code>[이 페이지 전체 번역 테스트]</code> 버튼을 눌러보세요!
     </div>
 
     <div class="article">
@@ -155,12 +160,24 @@
             }
         }
 
-        // Mock Content Script Logic
+        // 공통 번역 프로세서
+        async function processMockTranslation(textToTranslate, uiBoxElement) {
+            const response = await mockHandleTranslate(textToTranslate);
+            uiBoxElement.classList.remove('gemini-loading');
+            if (response.error) {
+                uiBoxElement.classList.add('gemini-error');
+                uiBoxElement.innerText = `❌ ${response.error}`;
+            } else {
+                uiBoxElement.innerText = response.translation;
+            }
+        }
+
+        // 1. 단일 문단 클릭 번역 로직
         document.addEventListener('click', async (e) => {
             if (!e.altKey) return;
             
             const target = e.target;
-            if (target.tagName !== 'P') return; // 시뮬레이터를 위해 P 태그만 잡기
+            if (target.tagName !== 'P' && target.tagName !== 'H1') return;
 
             let textToTranslate = target.innerText || target.textContent;
             if (!textToTranslate || textToTranslate.trim().length === 0) return;
@@ -181,18 +198,44 @@
                 target.parentNode.insertBefore(translationBox, target.nextSibling);
             }
 
-            // 시뮬레이터에서는 background 메시징 대신 직접 호출
-            const response = await mockHandleTranslate(textToTranslate);
-
-            translationBox.classList.remove('gemini-loading');
-
-            if (response.error) {
-                translationBox.classList.add('gemini-error');
-                translationBox.innerText = `❌ ${response.error}`;
-            } else {
-                translationBox.innerText = response.translation;
-            }
+            processMockTranslation(textToTranslate, translationBox);
         }, true);
+
+        // 2. 전체 페이지 자동 번역 로직 시뮬레이션
+        document.getElementById('translate-all-sim').addEventListener('click', async () => {
+            const btn = document.getElementById('translate-all-sim');
+            btn.disabled = true;
+            btn.innerText = '번역 진행 중...';
+
+            const tags = 'p, h1';
+            const elements = document.querySelectorAll(tags);
+            const targetElements = [];
+
+            elements.forEach(el => {
+                if (el.nextElementSibling && el.nextElementSibling.classList.contains('gemini-translation-box')) return;
+                const text = el.innerText || el.textContent;
+                if (text && text.trim().length > 10) {
+                    targetElements.push({ element: el, text: text.trim() });
+                }
+            });
+
+            const jobs = [];
+            targetElements.forEach(item => {
+                const box = document.createElement('div');
+                box.className = 'gemini-translation-box gemini-loading';
+                box.innerText = '번역 대기 중...⏳';
+                item.element.parentNode.insertBefore(box, item.element.nextSibling);
+                jobs.push({ text: item.text, box: box });
+            });
+
+            for (let i = 0; i < jobs.length; i++) {
+                jobs[i].box.innerText = '번역 진행 중...🔄';
+                await processMockTranslation(jobs[i].text, jobs[i].box);
+                await new Promise(r => setTimeout(r, 200)); 
+            }
+
+            btn.innerText = '✔️ 모든 문단 번역 완료';
+        });
     </script>
 </body>
 </html>
